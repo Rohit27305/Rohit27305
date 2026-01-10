@@ -1,15 +1,23 @@
-name: Grafana Alert Trigger
+name: Grafana Alert → Send Email
 
 on:
   repository_dispatch:
     types: [grafana_alert]
 
 jobs:
-  respond:
+  send-email:
     runs-on: ubuntu-latest
     steps:
-      - name: Print alert info
-        run: |
-          echo "Alert: ${{ github.event.client_payload.alert_name }}"
-          echo "Severity: ${{ github.event.client_payload.severity }}"
-          echo "Status: ${{ github.event.client_payload.status }}"
+      - name: Send Email via Gmail
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.GMAIL_ADDRESS }}          # Your Gmail address
+          password: ${{ secrets.GMAIL_APP_PASSWORD }}     # 16-char App Password
+          subject: ${{ github.event.client_payload.email_subject }}
+          to: ${{ vars.ALERT_RECIPIENTS }}                 # ← Reads from variable!
+          from: Grafana Alerts <${{ secrets.GMAIL_ADDRESS }}>
+          html_body: ${{ github.event.client_payload.email_html_body }}
+          body: ${{ github.event.client_payload.email_text_body }}  # Plain text fallback
