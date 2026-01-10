@@ -1,0 +1,15 @@
+name: Grafana Alert Trigger
+
+on:
+  repository_dispatch:
+    types: [grafana_alert]
+
+jobs:
+  respond:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print alert info
+        run: |
+          echo "Alert: ${{ github.event.client_payload.alert_name }}"
+          echo "Severity: ${{ github.event.client_payload.severity }}"
+          echo "Status: ${{ github.event.client_payload.status }}"
